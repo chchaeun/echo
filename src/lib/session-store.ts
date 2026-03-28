@@ -1,10 +1,16 @@
 import { GameSession } from "./types";
 
-const MAX_SESSIONS = 10;
-const SESSION_TTL_MS = 30 * 60 * 1000; // 30 minutes
+const MAX_SESSIONS = 50;
+const SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
 
-// In-memory session store
-const sessions = new Map<string, GameSession>();
+// In-memory session store — survives Turbopack hot reloads via globalThis
+const globalForSessions = globalThis as typeof globalThis & {
+  __echoSessions?: Map<string, GameSession>;
+};
+if (!globalForSessions.__echoSessions) {
+  globalForSessions.__echoSessions = new Map();
+}
+const sessions = globalForSessions.__echoSessions;
 
 function evictExpired(): void {
   const now = Date.now();

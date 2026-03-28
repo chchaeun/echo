@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+:root {
+  --primary: #4a6fa5;
+  --accent: #7b68ee;
+  --bg-dark: #0a0f1a;
+  --bg-panel: #0d1424;
+  --text-light: #e0e8f0;
+  --text-muted: rgba(224, 232, 240, 0.5);
+  --warning: #e85d4a;
+  --success: #4a8c5c;
+  --card-bg: rgba(255, 255, 255, 0.04);
+  --border: rgba(123, 104, 238, 0.15);
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-light);
+}

@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECHO — AI NPC Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #4a6fa5;
+  --accent: #7b68ee;
+  --bg-dark: #0a0f1a;
+  --bg-panel: #0d1424;
+  --text-light: #e0e8f0;
+  --text-muted: rgba(224, 232, 240, 0.5);
+  --warning: #e85d4a;
+  --success: #4a8c5c;
+  --card-bg: rgba(255,255,255,0.04);
+  --border: rgba(123, 104, 238, 0.15);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-light);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* ==================== DESKTOP SPLIT LAYOUT ==================== */
+.desktop-layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* LEFT PANEL — Project Info */
+.info-panel {
+  flex: 1;
+  padding: 48px;
+  padding-top: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: linear-gradient(170deg, #0d1424 0%, #0a0f1a 50%, #111827 100%);
+  position: relative;
+}
+
+.info-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.info-panel::before {
+  content: '';
+  position: absolute;
+  top: -200px;
+  right: -200px;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(123,104,238,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.info-panel::after {
+  content: '';
+  position: absolute;
+  bottom: -150px;
+  left: -100px;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(74,111,165,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.project-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(123,104,238,0.12);
+  border: 1px solid rgba(123,104,238,0.25);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  margin-bottom: 24px;
+  width: fit-content;
+}
+
+.project-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  line-height: 1.1;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #e0e8f0, #7b68ee);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.project-subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  margin-bottom: 36px;
+  line-height: 1.5;
+}
+
+/* Architecture Diagram */
+.arch-diagram {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 20px;
+  margin-bottom: 32px;
+  position: relative;
+}
+
+.arch-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.arch-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Features list */
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.feature-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.feature-icon.purple { background: rgba(123,104,238,0.15); }
+.feature-icon.blue { background: rgba(74,111,165,0.15); }
+.feature-icon.green { background: rgba(74,140,92,0.15); }
+
+.feature-text strong {
+  font-size: 14px;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.feature-text span {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* RIGHT PANEL — Phone Mockup */
+.demo-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(170deg, #111827 0%, #0a0f1a 100%);
+  position: relative;
+}
+
+.demo-panel::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(123,104,238,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Phone mockup */
+.phone-frame {
+  width: 320px;
+  height: 640px;
+  background: #000;
+  border-radius: 36px;
+  border: 3px solid #1a1a2e;
+  box-shadow: 0 0 60px rgba(123,104,238,0.1), 0 20px 60px rgba(0,0,0,0.5);
+  overflow: hidden;
+  position: relative;
+}
+
+.phone-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 24px;
+  background: #000;
+  border-radius: 0 0 16px 16px;
+  z-index: 100;
+}
+
+.phone-screen {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ==================== GAME SCREENS ==================== */
+
+/* All screens base */
+.screen {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  transition: opacity 0.4s ease;
+  opacity: 0 !important;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.screen.active {
+  opacity: 1 !important;
+  pointer-events: all;
+  visibility: visible;
+}
+
+/* --- TITLE SCREEN --- */
+.title-screen {
+  background: linear-gradient(180deg, #0a0f1a 0%, #131b2e 50%, #0a0f1a 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 24px;
+  z-index: 10;
+}
+
+.title-screen .game-logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+.title-screen .game-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  background: linear-gradient(135deg, #e0e8f0, #7b68ee);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.title-screen .game-subtitle {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 40px;
+  line-height: 1.5;
+}
+
+.hologram-ring {
+  width: 140px;
+  height: 140px;
+  border: 2px solid rgba(123,104,238,0.3);
+  border-radius: 50%;
+  margin-bottom: 40px;
+  position: relative;
+  animation: pulse-ring 3s ease-in-out infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hologram-ring::before {
+  content: '';
+  width: 110px;
+  height: 110px;
+  border: 1px solid rgba(123,104,238,0.15);
+  border-radius: 50%;
+  position: absolute;
+  animation: pulse-ring 3s ease-in-out infinite reverse;
+}
+
+.hologram-ring .icon {
+  font-size: 48px;
+  opacity: 0.8;
+}
+
+@keyframes pulse-ring {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+.start-btn {
+  background: linear-gradient(135deg, var(--accent), var(--primary));
+  border: none;
+  color: white;
+  padding: 14px 48px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: 'Orbitron', sans-serif;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(123,104,238,0.3);
+}
+
+.start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(123,104,238,0.4);
+}
+
+/* --- SCENE SCREEN (VN Style) --- */
+.scene-screen {
+  background: #0a0f1a;
+}
+
+.scene-bg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0; left: 0;
+  background: linear-gradient(180deg, #0d1830 0%, #162040 40%, #1a1535 100%);
+  overflow: hidden;
+}
+
+/* Scene background image */
+.scene-bg-img {
+  position: absolute;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  top: 0; left: 0;
+}
+
+.scene-bg-overlay {
+  position: absolute;
+  width: 100%; height: 100%;
+  top: 0; left: 0;
+  background: linear-gradient(180deg, rgba(10,15,26,0.2) 0%, rgba(10,15,26,0.5) 60%, rgba(10,15,26,0.85) 100%);
+}
+
+/* NPC Portrait area - full VN style */
+.npc-portrait-area {
+  position: absolute;
+  bottom: 190px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  text-align: center;
+  pointer-events: none;
+}
+
+.npc-portrait-img {
+  height: 300px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 20px rgba(0,0,0,0.5));
+}
+
+.npc-name-tag {
+  margin-top: 8px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* Dialog Box */
+.dialog-box {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 2;
+  background: rgba(13, 20, 36, 0.95);
+  backdrop-filter: blur(12px);
+  border-top: 2px solid rgba(123,104,238,0.3);
+  padding: 14px 16px 16px;
+  min-height: 140px;
+}
+
+.dialog-speaker {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.dialog-text {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-light);
+  margin-bottom: 10px;
+}
+
+/* Choice buttons */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.choice-btn {
+  background: rgba(123,104,238,0.08);
+  border: 1px solid rgba(123,104,238,0.25);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--text-light);
+  font-size: 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.choice-btn:hover {
+  background: rgba(123,104,238,0.15);
+  border-color: rgba(123,104,238,0.5);
+  transform: translateX(4px);
+}
+
+.choice-label {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(123,104,238,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Scene header */
+.scene-header {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  width: 100%;
+  padding: 0 16px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.scene-tag {
+  font-family: 'Orbitron', sans-serif;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(123,104,238,0.2);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 9px;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+}
+
+.turn-counter {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* --- MEMORY PROOF SCREEN --- */
+.memory-screen {
+  background: linear-gradient(180deg, #0d1424, #0a0f1a);
+  display: flex;
+  flex-direction: column;
+  padding: 40px 20px 24px;
+  z-index: 10;
+}
+
+.memory-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.memory-header h3 {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.memory-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.memory-flow {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.memory-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.memory-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.memory-card-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.memory-card-avatar.jake { background: rgba(232,93,74,0.15); }
+.memory-card-avatar.yuna { background: rgba(74,140,92,0.15); }
+.memory-card-avatar.aria { background: rgba(123,104,238,0.15); }
+
+.memory-card-name {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.memory-card-scene {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.memory-card-text {
+  font-size: 12px;
+  color: rgba(224,232,240,0.8);
+  line-height: 1.5;
+}
+
+.memory-card-avatar-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.memory-card-text .highlight {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(123,104,238,0.4);
+  text-underline-offset: 2px;
+}
+
+.memory-arrow {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 18px;
+}
+
+.memory-label {
+  text-align: center;
+  font-size: 10px;
+  color: var(--success);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: rgba(74,140,92,0.1);
+  border: 1px solid rgba(74,140,92,0.2);
+  border-radius: 20px;
+  padding: 4px 12px;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+/* --- ENDING SCREEN --- */
+.ending-screen {
+  background: linear-gradient(180deg, #0a0f1a 0%, #131b2e 50%, #0a0f1a 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 24px;
+  z-index: 10;
+}
+
+.ending-icon {
+  width: 100px;
+  height: 100px;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.ending-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes icon-pulse {
+  0%, 100% { filter: drop-shadow(0 0 8px currentColor); opacity: 0.9; }
+  50% { filter: drop-shadow(0 0 20px currentColor); opacity: 1; }
+}
+
+.ending-icon svg {
+  animation: icon-pulse 3s ease-in-out infinite;
+}
+
+.ending-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.ending-subtitle {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 32px;
+  max-width: 260px;
+}
+
+.ending-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+
+/* ==================== SCREEN NAVIGATION DOTS ==================== */
+.screen-nav {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 200;
+}
+
+.screen-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.screen-dot.active {
+  background: var(--accent);
+  width: 18px;
+  border-radius: 3px;
+}
+
+/* ==================== MOBILE ==================== */
+@media (max-width: 900px) {
+  .info-panel { display: none; }
+  .demo-panel {
+    width: 100%;
+    flex: none;
+  }
+}
+
+/* ==================== TYPING ANIMATION ==================== */
+.typing-cursor::after {
+  content: '|';
+  animation: blink 1s infinite;
+  color: var(--accent);
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Scan line effect on bridge */
+.scan-line {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(123,104,238,0.1), transparent);
+  animation: scan 4s linear infinite;
+  z-index: 5;
+}
+
+@keyframes scan {
+  0% { top: 0; }
+  100% { top: 100%; }
+}
+
+/* --- SYSTEM PROCESSING SCREEN --- */
+.system-screen {
+  background: #050a12;
+  display: flex;
+  flex-direction: column;
+  padding: 40px 20px 24px;
+  font-family: 'JetBrains Mono', monospace;
+  z-index: 10;
+}
+
+.sys-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 36px;
+}
+
+.sys-logo {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+
+.sys-status {
+  font-size: 10px;
+  color: var(--success);
+  animation: blink 1s infinite;
+}
+
+.sys-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sys-section {
+  opacity: 0;
+  animation: fadeInUp 0.4s ease forwards;
+}
+.sys-section:nth-child(1) { animation-delay: 0.2s; }
+.sys-section:nth-child(2) { animation-delay: 0.7s; }
+.sys-section:nth-child(3) { animation-delay: 1.2s; }
+
+.sys-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.sys-value {
+  font-size: 13px;
+  color: var(--text-light);
+  padding: 8px 12px;
+  border-left: 2px solid var(--accent);
+  background: rgba(123,104,238,0.05);
+}
+
+.sys-memories {
+  padding: 8px 12px;
+  border-left: 2px solid var(--success);
+  background: rgba(74,140,92,0.05);
+}
+
+.sys-memory-item {
+  font-size: 11px;
+  color: rgba(106, 173, 124, 0.9);
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.sys-graph {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--primary);
+  background: rgba(74,111,165,0.05);
+}
+
+.sys-node {
+  font-size: 11px;
+  background: rgba(74,111,165,0.15);
+  border: 1px solid rgba(74,111,165,0.3);
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: var(--text-light);
+}
+
+.sys-arrow-icon {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.sys-skip {
+  text-align: center;
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-top: 12px;
+  letter-spacing: 0.5px;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+</style>
+</head>
+<body>
+
+<div class="desktop-layout">
+
+  <!-- LEFT: Project Info Panel -->
+  <div class="info-panel">
+    <div class="project-badge">RALPHTHON @SF 2026</div>
+
+    <h1 class="project-title">ECHO</h1>
+    <p class="project-subtitle">
+      AI NPCs that remember, react, and share knowledge across conversations.
+      Every word echoes through the crew.
+    </p>
+
+    <!-- Architecture Diagram -->
+    <div class="arch-diagram">
+      <div class="arch-title">System Architecture</div>
+      <svg class="arch-svg" viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 Z" fill="rgba(224,232,240,0.35)"/>
+          </marker>
+          <marker id="arrow-accent" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 Z" fill="rgba(123,104,238,0.5)"/>
+          </marker>
+          <marker id="arrow-green" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 Z" fill="rgba(74,140,92,0.5)"/>
+          </marker>
+          <filter id="glow-accent">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <clipPath id="clip-circle-aria"><circle cx="46" cy="146" r="12"/></clipPath>
+          <clipPath id="clip-circle-jake"><circle cx="181" cy="146" r="12"/></clipPath>
+          <clipPath id="clip-circle-yuna"><circle cx="316" cy="146" r="12"/></clipPath>
+        </defs>
+
+        <!-- Row 1: Player Choice -> Game Engine -> Story Graph -->
+        <rect x="10" y="20" width="105" height="36" rx="8" fill="rgba(123,104,238,0.08)" stroke="rgba(123,104,238,0.25)" stroke-width="1"/>
+        <text x="62" y="43" text-anchor="middle" fill="#c4b5fd" font-family="'Space Grotesk',sans-serif" font-size="11" font-weight="500">Player Choice</text>
+
+        <line x1="118" y1="38" x2="152" y2="38" stroke="rgba(224,232,240,0.3)" stroke-width="1" marker-end="url(#arrow)"/>
+
+        <rect x="155" y="14" width="120" height="48" rx="10" fill="rgba(74,111,165,0.12)" stroke="rgba(123,104,238,0.4)" stroke-width="1.5" filter="url(#glow-accent)"/>
+        <text x="215" y="35" text-anchor="middle" fill="#7fb8e8" font-family="'Orbitron',sans-serif" font-size="10" font-weight="600">GAME ENGINE</text>
+        <text x="215" y="50" text-anchor="middle" fill="rgba(224,232,240,0.4)" font-family="'JetBrains Mono',monospace" font-size="8">OpenAI API</text>
+
+        <line x1="278" y1="38" x2="312" y2="38" stroke="rgba(224,232,240,0.3)" stroke-width="1" marker-end="url(#arrow)"/>
+
+        <rect x="315" y="20" width="95" height="36" rx="8" fill="rgba(123,104,238,0.08)" stroke="rgba(123,104,238,0.25)" stroke-width="1"/>
+        <text x="362" y="35" text-anchor="middle" fill="#c4b5fd" font-family="'Space Grotesk',sans-serif" font-size="10" font-weight="500">Story Graph</text>
+        <text x="362" y="47" text-anchor="middle" fill="rgba(224,232,240,0.35)" font-family="'JetBrains Mono',monospace" font-size="7">5 scenes</text>
+
+        <!-- Arrows from Game Engine down to 3 NPCs -->
+        <line x1="185" y1="62" x2="80" y2="120" stroke="rgba(123,104,238,0.3)" stroke-width="1" marker-end="url(#arrow-accent)"/>
+        <line x1="215" y1="62" x2="215" y2="120" stroke="rgba(123,104,238,0.3)" stroke-width="1" marker-end="url(#arrow-accent)"/>
+        <line x1="245" y1="62" x2="350" y2="120" stroke="rgba(123,104,238,0.3)" stroke-width="1" marker-end="url(#arrow-accent)"/>
+
+        <!-- Row 2: NPCs -->
+        <rect x="20" y="124" width="120" height="44" rx="8" fill="rgba(123,104,238,0.06)" stroke="rgba(123,104,238,0.2)" stroke-width="1"/>
+        <circle cx="46" cy="146" r="12" fill="rgba(123,104,238,0.15)" stroke="rgba(123,104,238,0.3)" stroke-width="1"/>
+        <image href="public/assets/characters/aria.png" x="34" y="134" width="24" height="24" clip-path="url(#clip-circle-aria)"/>
+        <text x="95" y="142" text-anchor="middle" fill="#e0e8f0" font-family="'Space Grotesk',sans-serif" font-size="11" font-weight="600">ARIA</text>
+        <text x="95" y="155" text-anchor="middle" fill="rgba(224,232,240,0.4)" font-family="'JetBrains Mono',monospace" font-size="8">Ship AI</text>
+
+        <rect x="155" y="124" width="120" height="44" rx="8" fill="rgba(232,93,74,0.06)" stroke="rgba(232,93,74,0.2)" stroke-width="1"/>
+        <circle cx="181" cy="146" r="12" fill="rgba(232,93,74,0.15)" stroke="rgba(232,93,74,0.3)" stroke-width="1"/>
+        <image href="public/assets/characters/jake.png" x="169" y="134" width="24" height="24" clip-path="url(#clip-circle-jake)"/>
+        <text x="230" y="142" text-anchor="middle" fill="#e0e8f0" font-family="'Space Grotesk',sans-serif" font-size="11" font-weight="600">Jake</text>
+        <text x="230" y="155" text-anchor="middle" fill="rgba(224,232,240,0.4)" font-family="'JetBrains Mono',monospace" font-size="8">Crew</text>
+
+        <rect x="290" y="124" width="120" height="44" rx="8" fill="rgba(74,140,92,0.06)" stroke="rgba(74,140,92,0.2)" stroke-width="1"/>
+        <circle cx="316" cy="146" r="12" fill="rgba(74,140,92,0.15)" stroke="rgba(74,140,92,0.3)" stroke-width="1"/>
+        <image href="public/assets/characters/yuna.png" x="304" y="134" width="24" height="24" clip-path="url(#clip-circle-yuna)"/>
+        <text x="365" y="142" text-anchor="middle" fill="#e0e8f0" font-family="'Space Grotesk',sans-serif" font-size="11" font-weight="600">Dr. Yuna</text>
+        <text x="365" y="155" text-anchor="middle" fill="rgba(224,232,240,0.4)" font-family="'JetBrains Mono',monospace" font-size="8">Medic</text>
+
+        <!-- Arrows from NPCs down to Shared Memory -->
+        <line x1="80" y1="168" x2="80" y2="210" stroke="rgba(74,140,92,0.3)" stroke-width="1" marker-end="url(#arrow-green)"/>
+        <line x1="215" y1="168" x2="215" y2="210" stroke="rgba(74,140,92,0.3)" stroke-width="1" marker-end="url(#arrow-green)"/>
+        <line x1="350" y1="168" x2="350" y2="210" stroke="rgba(74,140,92,0.3)" stroke-width="1" marker-end="url(#arrow-green)"/>
+
+        <!-- Row 3: Shared Memory Layer -->
+        <rect x="30" y="214" width="360" height="44" rx="10" fill="rgba(74,140,92,0.06)" stroke="rgba(74,140,92,0.25)" stroke-width="1.5"/>
+        <text x="210" y="234" text-anchor="middle" fill="#6aad7c" font-family="'Orbitron',sans-serif" font-size="10" font-weight="500">SHARED MEMORY</text>
+        <text x="210" y="248" text-anchor="middle" fill="rgba(106,173,124,0.6)" font-family="'JetBrains Mono',monospace" font-size="8">Cross-NPC Knowledge Transfer  &#183;  Supabase</text>
+
+        <!-- Tech stack label -->
+        <text x="220" y="280" text-anchor="middle" fill="rgba(224,232,240,0.2)" font-family="'JetBrains Mono',monospace" font-size="8">Next.js  +  Vercel  +  OpenAI API</text>
+      </svg>
+    </div>
+
+    <!-- Features -->
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon purple">&#9878;</div>
+        <div class="feature-text">
+          <strong>Multi-NPC Orchestration</strong>
+          <span>Game Engine routes to the right NPC per scene context</span>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon green">&#9733;</div>
+        <div class="feature-text">
+          <strong>Cross-NPC Memory</strong>
+          <span>Medic references injury details from Crew Member's conversation</span>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon blue">&#9670;</div>
+        <div class="feature-text">
+          <strong>Story Graph + Agentic Freedom</strong>
+          <span>5 scenes with branching endings, flexible dialogue within guardrails</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Phone Demo -->
+  <div class="demo-panel">
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+
+        <!-- SCREEN 1: Title -->
+        <div class="screen title-screen active" id="screen-title">
+          <div class="game-logo">ECHO</div>
+          <div class="hologram-ring">
+            <img src="public/assets/characters/aria.png" style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%; opacity: 0.85;">
+          </div>
+          <h1 class="game-title">ECLIPSE</h1>
+          <p class="game-subtitle">A mystery aboard the ISS Meridian.<br>Someone is lying. The ship remembers.</p>
+          <button class="start-btn" onclick="startGame()">BEGIN INVESTIGATION</button>
+        </div>
+
+        <!-- SCREEN 2-5: Scene screens (driven by JS dialog system) -->
+        <div class="screen scene-screen" id="screen-scene">
+          <div class="scene-bg">
+            <img class="scene-bg-img" id="scene-bg-img" src="public/assets/backgrounds/bridge.png" alt="BG">
+            <div class="scene-bg-overlay"></div>
+          </div>
+
+          <div class="scene-header">
+            <div class="scene-tag" id="scene-tag">Scene 1: Awakening</div>
+            <div class="turn-counter" id="turn-counter">Turn 1/20</div>
+          </div>
+
+          <div class="npc-portrait-area">
+            <img class="npc-portrait-img" id="npc-portrait" src="public/assets/characters/aria.png" alt="NPC">
+          </div>
+
+          <div class="dialog-box" id="dialog-box">
+            <div class="dialog-speaker" id="dialog-speaker">ARIA &mdash; Ship AI</div>
+            <div class="dialog-text" id="dialog-text"></div>
+            <div class="choices" id="choices-container"></div>
+            <div class="tap-hint" id="tap-hint" style="text-align: center; font-size: 10px; color: var(--text-muted); margin-top: 8px; animation: blink 1.5s infinite;">Tap to continue...</div>
+          </div>
+        </div>
+
+        <!-- SCREEN: System Processing (shows internal engine) -->
+        <div class="screen system-screen" id="screen-system">
+          <div class="sys-header">
+            <div class="sys-logo">ECHO ENGINE</div>
+            <div class="sys-status">Processing...</div>
+          </div>
+          <div class="sys-content" id="sys-content"></div>
+          <div class="sys-skip" style="animation: blink 1.5s infinite;">tap to continue</div>
+        </div>
+
+        <!-- SCREEN: Accusation -->
+        <div class="screen scene-screen" id="screen-accuse">
+          <div class="scene-bg">
+            <img class="scene-bg-img" src="public/assets/backgrounds/bridge.png" alt="Bridge">
+            <div class="scene-bg-overlay" style="background: linear-gradient(180deg, rgba(10,15,26,0.5) 0%, rgba(10,15,26,0.85) 50%, rgba(10,15,26,0.98) 100%);"></div>
+          </div>
+
+          <div class="scene-header">
+            <div class="scene-tag">The Choice</div>
+            <div class="turn-counter" style="color: var(--warning);">MAKE YOUR ACCUSATION</div>
+          </div>
+
+          <div class="npc-portrait-area">
+            <img class="npc-portrait-img" src="public/assets/characters/aria.png" alt="ARIA">
+          </div>
+
+          <div class="dialog-box" style="min-height: 240px; padding-top: 20px;">
+            <div class="dialog-speaker">ARIA &mdash; Ship AI</div>
+            <div class="dialog-text" style="margin-bottom: 14px;">
+              Officer, evidence analysis complete. All data points to one of two suspects.
+              <strong>Who do you accuse?</strong>
+            </div>
+            <div class="choices" style="gap: 10px;">
+              <button class="choice-btn" onclick="showEnding('truth')" style="padding: 12px 14px; border-color: rgba(232,93,74,0.4);">
+                <img src="public/assets/characters/jake.png" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0;">
+                <div>
+                  <div style="font-weight: 600; margin-bottom: 2px;">Accuse Jake</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">He was near Sector 4 and lied about the wound</div>
+                </div>
+              </button>
+              <button class="choice-btn" onclick="showEnding('wrong')" style="padding: 12px 14px; border-color: rgba(74,140,92,0.4);">
+                <img src="public/assets/characters/yuna.png" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0;">
+                <div>
+                  <div style="font-weight: 600; margin-bottom: 2px;">Accuse Dr. Yuna</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">She has access to surgical tools and is covering up</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 6: Memory Proof (Cross-NPC) -->
+        <div class="screen memory-screen" id="screen-memory">
+          <div class="memory-header">
+            <h3>Cross-NPC Memory</h3>
+            <h2>Knowledge Transfer Proof</h2>
+          </div>
+
+          <div class="memory-flow">
+            <div class="memory-card">
+              <div class="memory-card-header">
+                <img src="public/assets/characters/jake.png" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;">
+                <div class="memory-card-name">Jake (Scene 2)</div>
+                <div class="memory-card-scene">Turn 5</div>
+              </div>
+              <div class="memory-card-text">
+                "There was <span class="highlight">blood on the railing</span> and the wound looked like it was from a <span class="highlight">surgical instrument</span>..."
+              </div>
+            </div>
+
+            <div class="memory-arrow">&darr;</div>
+            <div class="memory-label">Shared Memory Layer</div>
+            <div class="memory-arrow">&darr;</div>
+
+            <div class="memory-card">
+              <div class="memory-card-header">
+                <img src="public/assets/characters/yuna.png" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;">
+                <div class="memory-card-name">Dr. Yuna (Scene 3)</div>
+                <div class="memory-card-scene">Turn 9</div>
+              </div>
+              <div class="memory-card-text">
+                "Interesting that you mention a <span class="highlight">surgical instrument</span>...
+                The wound I treated doesn't match that description. Someone is <span class="highlight">lying about what they saw</span>."
+              </div>
+            </div>
+
+            <div style="margin-top: auto; padding-top: 16px;">
+              <button class="start-btn" style="width: 100%; font-size: 13px; padding: 12px;" onclick="goToScreen('screen-accuse')">
+                Make Your Accusation
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 5: Ending (dynamic content set by showEnding()) -->
+        <div class="screen ending-screen" id="screen-ending">
+          <div class="ending-icon" id="ending-icon"></div>
+          <h2 class="ending-title" id="ending-title">Truth Revealed</h2>
+          <p class="ending-subtitle" id="ending-subtitle"></p>
+
+          <div class="ending-stats">
+            <div class="stat-card">
+              <div class="stat-value" id="stat-turns">18</div>
+              <div class="stat-label">Turns</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">3</div>
+              <div class="stat-label">NPCs Met</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">5</div>
+              <div class="stat-label">Memories</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">2.1s</div>
+              <div class="stat-label">Avg Latency</div>
+            </div>
+          </div>
+
+          <button class="start-btn" onclick="goToScreen('screen-title')" style="font-size: 13px; padding: 12px 36px;">
+            Play Again
+          </button>
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ==================== DIALOG DATA ====================
+const SCENES = {
+  scene1: {
+    tag: 'Scene 1: Awakening',
+    bg: 'public/assets/backgrounds/bridge.png',
+    portrait: 'public/assets/characters/aria.png',
+    speaker: 'ARIA &mdash; Ship AI',
+    steps: [
+      { text: 'Officer, welcome to ISS Meridian bridge. Emergency protocol ECHO-7 activated at 0247 hours.' },
+      { text: 'A crew member was found unconscious in Sector 4 maintenance corridor. Preliminary scans indicate blunt force trauma with a sharp object.' },
+      { text: 'Two persons of interest identified: Jake, designation CREW-03, last seen near Sector 4. And Dr. Yuna, Ship Medic, who has exclusive access to surgical tools.' },
+      {
+        text: 'I recommend beginning your investigation immediately. Where would you like to start, Officer?',
+        choices: [
+          { text: 'Interview Jake in Crew Quarters', goto: 'scene2' },
+          { text: "Review ARIA's sensor data first", goto: 'scene1b' }
+        ]
+      }
+    ]
+  },
+  scene1b: {
+    tag: 'Scene 1: Awakening',
+    bg: 'public/assets/backgrounds/bridge.png',
+    portrait: 'public/assets/characters/aria.png',
+    speaker: 'ARIA &mdash; Ship AI',
+    steps: [
+      { text: 'Sensor logs show Jake entered Sector 4 at 0215 hours. The incident timestamp is approximately 0240. A 25-minute window unaccounted for.' },
+      { text: "Dr. Yuna was logged in the medical bay until 0250 when she received the emergency call. However... her medical report contains an inconsistency I cannot resolve without additional testimony." },
+      {
+        text: "I strongly recommend speaking with Jake directly. His biometric readings indicate elevated cortisol levels consistent with deception.",
+        choices: [
+          { text: 'Go to Crew Quarters \u2014 Interview Jake', goto: 'scene2' }
+        ]
+      }
+    ]
+  },
+  scene2: {
+    tag: 'Scene 2: The Witness',
+    bg: 'public/assets/backgrounds/corridor.png',
+    portrait: 'public/assets/characters/jake.png',
+    speaker: 'Jake &mdash; Crew Member',
+    steps: [
+      { text: "Oh... you're the security officer. I already told them everything, but... okay, fine." },
+      { text: "I was doing a routine maintenance check in Sector 4. Around 0300 I heard this weird noise... like metal scraping against metal." },
+      { text: "When I got there, he was just... lying on the floor. There was blood on the railing." },
+      { text: "The wound... it looked clean. Like it was made by a surgical instrument, you know? Not a random hit. A precise cut." },
+      {
+        text: "That's... that's all I saw. I called it in right away. Can I go now?",
+        choices: [
+          { text: '"How did you know it was surgical?"', goto: 'scene2b' },
+          { text: 'Report findings to ARIA', goto: 'scene3' }
+        ]
+      }
+    ]
+  },
+  scene2b: {
+    tag: 'Scene 2: The Witness',
+    bg: 'public/assets/backgrounds/corridor.png',
+    portrait: 'public/assets/characters/jake.png',
+    speaker: 'Jake &mdash; Crew Member',
+    steps: [
+      { text: "I... what? I just said it looked clean! Anyone could see that!" },
+      { text: "Look, I served on a medical transport ship before this posting. You see enough injuries, you learn to tell the difference. That's all." },
+      {
+        text: "Are we done here? I really need to get back to my post...",
+        choices: [
+          { text: 'Report findings to ARIA', goto: 'scene3' }
+        ]
+      }
+    ]
+  },
+  scene3: {
+    tag: 'Scene 3: Analysis',
+    bg: 'public/assets/backgrounds/bridge.png',
+    portrait: 'public/assets/characters/aria.png',
+    speaker: 'ARIA &mdash; Ship AI',
+    steps: [
+      { text: "Testimony recorded and cross-referenced. Anomaly detected: Jake claims he heard noises at 0300, but Sector 4 audio logs show silence until 0238." },
+      { text: "His timeline is inconsistent. Additionally, his familiarity with surgical instruments is notable for a maintenance crew member." },
+      {
+        text: 'Officer, who would you like to speak with next?',
+        choices: [
+          { text: 'Consult Dr. Yuna in Medical Bay', goto: 'scene4', portrait: 'public/assets/characters/yuna.png' },
+          { text: 'Confront Jake about his timeline', goto: 'scene3b', portrait: 'public/assets/characters/jake.png' }
+        ]
+      }
+    ]
+  },
+  scene3b: {
+    tag: 'Scene 3: Re-Interview',
+    bg: 'public/assets/backgrounds/corridor.png',
+    portrait: 'public/assets/characters/jake.png',
+    speaker: 'Jake &mdash; Crew Member',
+    steps: [
+      { text: "Again?! I told you everything already!" },
+      { text: "...Fine. Maybe I got the time wrong. It was the middle of the night cycle, okay? But I know what I saw." },
+      {
+        text: "Why don't you go bother the doctor instead? She's the one with the scalpels...",
+        choices: [
+          { text: 'Go to Medical Bay \u2014 Consult Dr. Yuna', goto: 'scene4' }
+        ]
+      }
+    ]
+  },
+  scene4: {
+    tag: 'Scene 4: The Expert',
+    bg: 'public/assets/backgrounds/medbay.png',
+    portrait: 'public/assets/characters/yuna.png',
+    speaker: 'Dr. Yuna &mdash; Ship Medic',
+    steps: [
+      { text: "Officer. I've been expecting your visit. I've prepared the complete medical report for your review." },
+      { text: "The wound is a 4-centimeter laceration on the left temple. Clean edges, minimal surrounding bruising. Consistent with a single precision strike." },
+      { text: 'Interesting that the crew member mentioned a surgical instrument... The wound I treated does NOT match any instrument in my inventory. Someone is lying about what they saw.', highlight: true },
+      {
+        text: "I suggest you look more carefully at who had actual access to Sector 4 that night. I was in this med bay until the emergency call.",
+        choices: [
+          { text: 'Confront Jake with the contradiction', goto: 'scene5' },
+          { text: '"What about YOUR access to surgical tools?"', goto: 'scene4b' }
+        ]
+      }
+    ]
+  },
+  scene4b: {
+    tag: 'Scene 4: The Expert',
+    bg: 'public/assets/backgrounds/medbay.png',
+    portrait: 'public/assets/characters/yuna.png',
+    speaker: 'Dr. Yuna &mdash; Ship Medic',
+    steps: [
+      { text: "...I see. You suspect me." },
+      { text: "My instruments are all accounted for and sterilized. Check the autoclave logs yourself. Med bay door logs confirm I did not leave this room until 0250." },
+      {
+        text: "Officer, I'm a doctor. I took an oath to protect life. Jake is the one with the gap in his story, not me.",
+        choices: [
+          { text: 'Confront Jake with all evidence', goto: 'scene5' },
+          { text: 'Ask ARIA to compile final evidence', goto: 'scene5b' }
+        ]
+      }
+    ]
+  },
+  scene5: {
+    tag: 'Scene 5: Confrontation',
+    bg: 'public/assets/backgrounds/corridor.png',
+    portrait: 'public/assets/characters/jake.png',
+    speaker: 'Jake &mdash; Crew Member',
+    steps: [
+      { text: "What?! The medic is lying! She's the one you should be investigating, not me!" },
+      { text: "...Fine. Maybe... maybe I was in Sector 4 earlier than I said. But I didn't do anything! I swear!" },
+      {
+        text: "I just... I panicked and changed my story. But I'm not the one who hurt him. You have to believe me...",
+        choices: [
+          { text: 'Make your accusation', goto: 'accuse' }
+        ]
+      }
+    ]
+  },
+  scene5b: {
+    tag: 'Scene 5: Evidence Summary',
+    bg: 'public/assets/backgrounds/bridge.png',
+    portrait: 'public/assets/characters/aria.png',
+    speaker: 'ARIA &mdash; Ship AI',
+    steps: [
+      { text: "Compiling final evidence. Jake was in Sector 4 at 0215, 25 minutes before the incident. His testimony about the timeline is demonstrably false." },
+      { text: "Dr. Yuna's timeline is corroborated by med bay door logs. Her instruments are accounted for. Jake's wound description contradicts the medical analysis." },
+      {
+        text: "All evidence compiled, Officer. The time has come to make your accusation.",
+        choices: [
+          { text: 'Proceed to accusation', goto: 'accuse' }
+        ]
+      }
+    ]
+  }
+};
+
+// ==================== STATE ====================
+let currentSceneId = null;
+let currentStep = 0;
+let globalTurn = 0;
+let currentScreen = 'screen-title';
+
+// ==================== TOP-LEVEL SCREENS ====================
+const TOP_SCREENS = ['screen-title', 'screen-scene', 'screen-memory', 'screen-accuse', 'screen-ending'];
+
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.opacity = '';  // Clear inline opacity so CSS takes over
+  });
+  document.getElementById(screenId).classList.add('active');
+  currentScreen = screenId;
+  updateNav();
+}
+
+function updateNav() {
+  const dots = document.querySelectorAll('.screen-dot');
+  const idx = TOP_SCREENS.indexOf(currentScreen);
+  dots.forEach((dot, i) => dot.classList.toggle('active', i === idx));
+}
+
+// ==================== GAME START ====================
+function startGame() {
+  globalTurn = 0;
+  loadScene('scene1');
+}
+
+// ==================== SCENE LOADING ====================
+function loadScene(sceneId) {
+  if (sceneId === 'accuse') { showScreen('screen-accuse'); return; }
+  if (sceneId === 'memory') { showScreen('screen-memory'); return; }
+
+  const scene = SCENES[sceneId];
+  if (!scene) return;
+
+  currentSceneId = sceneId;
+  currentStep = 0;
+
+  // Update visuals
+  document.getElementById('scene-bg-img').src = scene.bg;
+  document.getElementById('npc-portrait').src = scene.portrait;
+  document.getElementById('scene-tag').textContent = scene.tag;
+  document.getElementById('dialog-speaker').innerHTML = scene.speaker;
+
+  showScreen('screen-scene');
+  renderStep();
+}
+
+// ==================== TYPEWRITER ====================
+let typewriterTimer = null;
+let isTyping = false;
+let fullText = '';
+
+function typewrite(el, text, isHighlight, onDone) {
+  clearInterval(typewriterTimer);
+  fullText = text;
+  isTyping = true;
+  el.textContent = '';
+  if (isHighlight) {
+    el.innerHTML = '<span style="color: var(--accent); font-weight: 500;"></span>';
+    el = el.querySelector('span');
+  }
+  let i = 0;
+  typewriterTimer = setInterval(() => {
+    el.textContent += text[i];
+    i++;
+    if (i >= text.length) {
+      clearInterval(typewriterTimer);
+      isTyping = false;
+      if (onDone) onDone();
+    }
+  }, 25);
+}
+
+function skipTypewriter() {
+  if (!isTyping) return false;
+  clearInterval(typewriterTimer);
+  isTyping = false;
+  const textEl = document.getElementById('dialog-text');
+  const scene = SCENES[currentSceneId];
+  const step = scene?.steps[currentStep];
+  if (step?.highlight) {
+    textEl.innerHTML = '<span style="color: var(--accent); font-weight: 500;">' + fullText + '</span>';
+  } else {
+    textEl.textContent = fullText;
+  }
+  showChoicesIfNeeded();
+  return true;
+}
+
+function showChoicesIfNeeded() {
+  const scene = SCENES[currentSceneId];
+  const step = scene?.steps[currentStep];
+  if (!step) return;
+  const choicesEl = document.getElementById('choices-container');
+  const tapHint = document.getElementById('tap-hint');
+  if (step.choices) {
+    tapHint.style.display = 'none';
+    choicesEl.innerHTML = '';
+    step.choices.forEach((choice, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      if (choice.portrait) {
+        btn.innerHTML = '<img src="' + choice.portrait + '" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;">'
+          + '<span>' + choice.text + '</span>';
+      } else if (step.choices.length === 1) {
+        btn.innerHTML = '<span>' + choice.text + '</span>';
+      } else {
+        btn.innerHTML = '<span class="choice-label">' + String.fromCharCode(65 + i) + '</span>'
+          + '<span>' + choice.text + '</span>';
+      }
+      btn.onclick = () => selectChoice(choice.goto);
+      choicesEl.appendChild(btn);
+    });
+  } else {
+    tapHint.style.display = 'block';
+  }
+}
+
+// ==================== STEP RENDERING ====================
+function renderStep() {
+  const scene = SCENES[currentSceneId];
+  if (!scene) return;
+
+  const step = scene.steps[currentStep];
+  if (!step) return;
+
+  const textEl = document.getElementById('dialog-text');
+  const choicesEl = document.getElementById('choices-container');
+  const tapHint = document.getElementById('tap-hint');
+  const turnCounter = document.getElementById('turn-counter');
+
+  turnCounter.textContent = 'Turn ' + Math.min(globalTurn + 1, 20) + '/20';
+  choicesEl.innerHTML = '';
+  tapHint.style.display = 'none';
+
+  // Typewrite the text, then show choices when done
+  typewrite(textEl, step.text, !!step.highlight, () => {
+    showChoicesIfNeeded();
+  });
+}
+
+// ==================== ADVANCE DIALOG ====================
+function advanceDialog() {
+  // If typing, tap skips to full text first
+  if (skipTypewriter()) return;
+
+  const scene = SCENES[currentSceneId];
+  if (!scene) return;
+  const step = scene.steps[currentStep];
+  if (step && step.choices) return; // waiting for choice
+
+  currentStep++;
+  globalTurn++;
+  if (currentStep < scene.steps.length) {
+    renderStep();
+  }
+}
+
+// ==================== CHOICE SELECTION ====================
+let pendingSceneId = null;
+
+function selectChoice(goto) {
+  globalTurn++;
+
+  if (goto === 'accuse') { showScreen('screen-accuse'); return; }
+
+  const nextScene = SCENES[goto];
+  if (!nextScene) { loadScene(goto); return; }
+
+  // Show system screen when NPC changes (different portrait)
+  const currentScene = SCENES[currentSceneId];
+  if (currentScene && currentScene.portrait !== nextScene.portrait) {
+    showSystemScreen(nextScene, goto);
+  } else {
+    loadScene(goto);
+  }
+}
+
+// ==================== SYSTEM PROCESSING SCREEN ====================
+const MEMORY_MAP = {
+  scene1b: ['Emergency alert ECHO-7', 'Sector 4 sensor logs'],
+  scene2:  ['ARIA briefing data', 'Sector 4 incident report'],
+  scene2b: ['Jake initial testimony', 'Surgical instrument claim'],
+  scene3:  ['Jake testimony recorded', 'Timeline inconsistency: 0300 vs 0238'],
+  scene3b: ['Jake timeline conflict', 'Surgical instrument knowledge flagged'],
+  scene4:  ['Jake: "surgical instrument" claim', 'Timeline gap: 25 min unaccounted', 'ARIA anomaly report'],
+  scene4b: ['Yuna wound analysis', 'Instrument mismatch detected'],
+  scene5:  ['Wound inconsistency (Jake vs Yuna)', 'Jake timeline falsified', 'Med bay access logs clear'],
+  scene5b: ['All NPC testimonies compiled', 'Cross-referenced evidence matrix', 'Timeline reconstruction complete'],
+};
+
+function showSystemScreen(nextScene, gotoId) {
+  const memories = MEMORY_MAP[gotoId] || ['Initializing session data...'];
+  const fromTag = SCENES[currentSceneId]?.tag || 'Start';
+  const toTag = nextScene.tag;
+
+  // Rebuild innerHTML to reset CSS animations
+  document.getElementById('sys-content').innerHTML =
+    '<div class="sys-section">' +
+      '<div class="sys-label">▸ Routing to NPC</div>' +
+      '<div class="sys-value">' + nextScene.speaker + '</div>' +
+    '</div>' +
+    '<div class="sys-section">' +
+      '<div class="sys-label">▸ Loading Shared Memories</div>' +
+      '<div class="sys-memories">' + memories.map(m => '<div class="sys-memory-item">• ' + m + '</div>').join('') + '</div>' +
+    '</div>' +
+    '<div class="sys-section">' +
+      '<div class="sys-label">▸ Story Graph Transition</div>' +
+      '<div class="sys-graph">' +
+        '<span class="sys-node">' + fromTag + '</span>' +
+        '<span class="sys-arrow-icon">&rarr;</span>' +
+        '<span class="sys-node">' + toTag + '</span>' +
+      '</div>' +
+    '</div>';
+
+  pendingSceneId = gotoId;
+  showScreen('screen-system');
+}
+
+// Advance system screen on tap
+document.getElementById('screen-system').addEventListener('click', () => {
+  if (pendingSceneId) {
+    loadScene(pendingSceneId);
+    pendingSceneId = null;
+  }
+});
+
+// ==================== ENDING ====================
+function showEnding(type) {
+  const iconEl = document.getElementById('ending-icon');
+  const titleEl = document.getElementById('ending-title');
+  const subtitleEl = document.getElementById('ending-subtitle');
+  const turnsEl = document.getElementById('stat-turns');
+
+  turnsEl.textContent = Math.min(globalTurn, 20);
+
+  if (type === 'truth') {
+    iconEl.style.color = 'var(--success)';
+    iconEl.innerHTML = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+      '<circle cx="50" cy="50" r="44" fill="none" stroke="rgba(74,140,92,0.25)" stroke-width="2"/>' +
+      '<circle cx="50" cy="50" r="38" fill="none" stroke="rgba(74,140,92,0.4)" stroke-width="1.5" stroke-dasharray="4 4">' +
+        '<animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="20s" repeatCount="indefinite"/>' +
+      '</circle>' +
+      '<circle cx="50" cy="50" r="30" fill="rgba(74,140,92,0.08)"/>' +
+      '<path d="M36 50 L46 60 L64 40" fill="none" stroke="#6aad7c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+    iconEl.className = 'ending-icon';
+    titleEl.textContent = 'Truth Revealed';
+    subtitleEl.textContent = 'You correctly identified Jake as the culprit. His fabricated timeline and false wound description were exposed through cross-NPC memory. The ISS Meridian is safe.';
+  } else {
+    iconEl.style.color = 'var(--warning)';
+    iconEl.innerHTML = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+      '<circle cx="50" cy="50" r="44" fill="none" stroke="rgba(232,93,74,0.2)" stroke-width="2"/>' +
+      '<circle cx="50" cy="50" r="38" fill="none" stroke="rgba(232,93,74,0.35)" stroke-width="1.5" stroke-dasharray="4 4">' +
+        '<animateTransform attributeName="transform" type="rotate" from="0 50 50" to="-360 50 50" dur="20s" repeatCount="indefinite"/>' +
+      '</circle>' +
+      '<path d="M50 20 L78 72 L22 72 Z" fill="none" stroke="rgba(232,93,74,0.3)" stroke-width="1.5"/>' +
+      '<line x1="50" y1="38" x2="50" y2="55" stroke="#e85d4a" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="63" r="2" fill="#e85d4a"/>' +
+    '</svg>';
+    iconEl.className = 'ending-icon';
+    titleEl.textContent = 'Wrong Call';
+    subtitleEl.textContent = "You accused Dr. Yuna, but she was innocent. Jake's lies went unchallenged. Hours later, ARIA flagged the real evidence: Jake was in Sector 4 during the attack, and his wound description never matched the medical report. The truth echoes... even when you don't listen.";
+  }
+
+  showScreen('screen-ending');
+}
+
+// ==================== CLICK HANDLER ON DIALOG BOX ====================
+document.getElementById('dialog-box').addEventListener('click', (e) => {
+  if (e.target.closest('.choice-btn')) return;
+  advanceDialog();
+});
+
+// ==================== STATIC NAVIGATION ====================
+function goToScreen(id) {
+  if (id === 'screen-scene' && !currentSceneId) { startGame(); return; }
+  showScreen(id);
+}
+
+// Keyboard: Space/Enter to advance dialog, arrows to switch screens
+document.addEventListener('keydown', (e) => {
+  if (currentScreen === 'screen-scene') {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      advanceDialog();
+    }
+  }
+  const idx = TOP_SCREENS.indexOf(currentScreen);
+  if (e.key === 'ArrowRight' && idx < TOP_SCREENS.length - 1) goToScreen(TOP_SCREENS[idx + 1]);
+  else if (e.key === 'ArrowLeft' && idx > 0) goToScreen(TOP_SCREENS[idx - 1]);
+});
+
+</script>
+
+</body>
+</html>

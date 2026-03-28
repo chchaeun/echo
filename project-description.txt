@@ -1,0 +1,9 @@
+ECHO: AI NPC Engine for Interactive Detective Games
+
+ECHO is an AI-powered game engine that orchestrates multiple NPC characters with shared persistent memory. Built as a sci-fi detective mystery called ECLIPSE, players investigate an incident aboard the ISS Meridian by conversing with 3 AI NPCs: a Ship AI, a Crew Member, and a Medic.
+
+What makes ECHO unique is its cross-NPC shared memory layer. When a player learns a detail from one NPC, other NPCs can reference that information naturally in later conversations without being prompted. The Game Engine autonomously routes player input to the correct NPC, manages scene transitions through a hybrid story graph, and generates contextual dialogue choices.
+
+The game features 5 scenes with branching endings, where players must piece together contradictory testimonies to solve the mystery. An "ECHO ENGINE" interstitial screen exposes the internal workings of NPC routing, memory loading, and story graph transitions in real time.
+
+Tech stack: Next.js + Vercel + OpenAI API (GPT-4o) + Supabase

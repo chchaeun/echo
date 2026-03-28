@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { NPCS } from "@/lib/npcs";
+import { buildNpcSystemPrompt, streamNpcResponse } from "@/lib/openai";
 
 export async function POST(
   request: NextRequest,
@@ -13,13 +14,21 @@ export async function POST(
     return Response.json({ error: "NPC not found" }, { status: 404 });
   }
 
-  // TODO: Call OpenAI API with NPC personality + shared memories
-  // const openai = new OpenAI();
-  // const response = await openai.chat.completions.create({ ... });
+  const systemPrompt = buildNpcSystemPrompt(
+    npc,
+    sceneContext || "General conversation",
+    sharedMemories || []
+  );
 
-  return Response.json({
-    response: "TODO: OpenAI NPC response",
-    emotionalState: npc.emotionalState,
-    newMemories: [],
+  const stream = await streamNpcResponse(systemPrompt, [
+    { role: "user", content: message },
+  ]);
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
+    },
   });
 }

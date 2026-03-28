@@ -1,35 +1,69 @@
 import { NextRequest } from "next/server";
-import { getSession, updateSession } from "@/lib/session-store";
+import { getSession } from "@/lib/session-store";
 import { SCENES } from "@/lib/story-graph";
-import { NPCS } from "@/lib/npcs";
+import { processGameTurn, processDeduction } from "@/lib/game-engine";
 
 export async function POST(request: NextRequest) {
-  const { sessionId, playerChoice } = await request.json();
+  const { sessionId, playerChoice, isDeduction, deductionText } =
+    await request.json();
 
   const session = getSession(sessionId);
   if (!session) {
     return Response.json({ error: "Session not found" }, { status: 404 });
   }
 
+  // For v2, validate scene from generated scenes
+  if (session.isV2) {
+    const scene = session.generatedScenes?.find(
+      (s) => s.id === session.currentScene
+    );
+    if (!scene) {
+      return Response.json({ error: "Invalid scene" }, { status: 400 });
+    }
+
+    // Handle deduction submission
+    if (isDeduction && deductionText) {
+      const scoring = await processDeduction(session, deductionText);
+      return Response.json({
+        type: "deduction_result",
+        data: scoring,
+        sessionId,
+      });
+    }
+
+    // Normal game turn
+    const stream = await processGameTurn(session, playerChoice);
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        Connection: "keep-alive",
+      },
+    });
+  }
+
+  // V1 path
   const scene = SCENES[session.currentScene];
   if (!scene) {
     return Response.json({ error: "Invalid scene" }, { status: 400 });
   }
 
-  session.turnCount++;
+  if (isDeduction && deductionText) {
+    const scoring = await processDeduction(session, deductionText);
+    return Response.json({
+      type: "deduction_result",
+      data: scoring,
+      sessionId,
+    });
+  }
 
-  // TODO: Implement Game Engine agent logic
-  // - Route to correct NPC based on scene + player choice
-  // - Call OpenAI for NPC response
-  // - Update shared memories
-  // - Determine scene transition
+  const stream = await processGameTurn(session, playerChoice);
 
-  updateSession(session);
-
-  return Response.json({
-    npcResponse: "TODO: Game engine response",
-    choices: [],
-    sceneUpdate: session.currentScene,
-    memoryUpdates: [],
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
+    },
   });
 }
